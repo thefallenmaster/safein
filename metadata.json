@@ -1,0 +1,6 @@
+{
+  "name": "SafeIn Accuracy Audit",
+  "description": "Independent 1,200-record benchmark, confusion matrix, failure-mode audit, and live engine sandbox for SafeIn (thefallenmaster/safein).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

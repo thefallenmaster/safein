@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SafeIN – Free Scam, UPI, SMS &amp; Link Checker for India</title>
+    <meta
+      name="description"
+      content="Check suspicious links, SMS, WhatsApp messages, UPI IDs, QR screenshots, and phone numbers free with SafeIN. 100% private local scan and Indian govt portals."
+    />
+    <meta
+      name="keywords"
+      content="scam checker india, upi scam check, sms scam checker, whatsapp scam checker, link checker india, qr code scam check, phishing checker india, cyber crime 1930, sanchar saathi chakshu, digital arrest scam"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#1D4ED8" />
+
+    <!-- OpenGraph Social Card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SafeIN" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content="SafeIN – Free Scam, UPI, SMS &amp; Link Checker for India" />
+    <meta
+      property="og:description"
+      content="Check suspicious links, SMS, WhatsApp messages, UPI IDs, QR screenshots, and phone numbers free with SafeIN. 100% private local scan and Indian govt portals."
+    />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SafeIN – Free Scam, UPI, SMS &amp; Link Checker for India" />
+    <meta
+      name="twitter:description"
+      content="Check suspicious links, SMS, WhatsApp messages, UPI IDs, QR screenshots, and phone numbers free with SafeIN. 100% private local scan and Indian govt portals."
+    />
+
+    <!-- Structured Data: WebApplication + FAQPage -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "SafeIN",
+            "alternateName": "SafeIN Scam Checker India",
+            "applicationCategory": "SecurityApplication",
+            "operatingSystem": "All",
+            "inLanguage": "en-IN",
+            "description": "Free, privacy-first scam checker for India. Inspect suspicious websites, SMS alerts, WhatsApp forwards, UPI IDs, phone numbers, and screenshots or QR codes right in your browser.",
+            "featureList": [
+              "Website & phishing link checker",
+              "SMS & WhatsApp scam detector",
+              "UPI ID & QR code screenshot scanner",
+              "Local OCR screenshot reader",
+              "Live DNS & domain age verification",
+              "Official Indian government portal directory (NCRP 1930, Sanchar Saathi Chakshu, RBI Sachet, SEBI, Parivahan)"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "INR"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I check if a website, message, or screenshot is a scam?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Paste the link, SMS, or UPI ID — or attach a screenshot or UPI QR code — into SafeIN. It runs locally in your browser and returns a 0–100 risk score with highlighted red flags and next steps."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does SafeIN upload my private messages or screenshots?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Text checks, QR code decoding, and screenshot OCR run locally on your device. Live DNS and domain-age lookups only run when you click Verify Domain."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What should I do if I already sent money in India?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Dial 1930 (National Cyber Crime Helpline) immediately, report on cybercrime.gov.in with your UTR and screenshots, and block your card or UPI inside your official bank app."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var pageUrl = window.location.origin + window.location.pathname;
+          var canonical = document.createElement('link');
+          canonical.setAttribute('rel', 'canonical');
+          canonical.setAttribute('href', pageUrl);
+          document.head.appendChild(canonical);
+
+          var ogUrl = document.createElement('meta');
+          ogUrl.setAttribute('property', 'og:url');
+          ogUrl.setAttribute('content', pageUrl);
+          document.head.appendChild(ogUrl);
+
+          var stored =
+            localStorage.getItem('safein-theme') ||
+            localStorage.getItem('satark-theme') ||
+            localStorage.getItem('kavach-theme');
+          if (stored === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-white text-[#0B1F4D] dark:bg-[#060D1F] dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
