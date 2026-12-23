@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyseInput } from './src/safein/analyser.ts';
+import { verifyEntitiesBeforeReport } from './src/safein/verifyEntity.ts';
 import { CATEGORY_META, type ScamCategoryId, type Verdict } from './src/safein/rules.ts';
 import { TEST_CASES } from './src/safein/testCases.ts';
 
@@ -137,8 +138,9 @@ async function createApp() {
     });
   });
 
-  app.post('/api/analyse', (req: Request, res: Response) => {
+  app.post('/api/analyse', async (req: Request, res: Response) => {
     const input = req.body?.input;
+    const liveDns = Boolean(req.body?.liveDns);
     if (typeof input !== 'string') {
       res.status(400).json({ error: 'Field "input" must be a string.' });
       return;
@@ -148,10 +150,32 @@ async function createApp() {
       return;
     }
     const result = analyseInput(input);
-    res.json(result);
+    const verification = await verifyEntitiesBeforeReport(result, { liveDns });
+    res.json({ ...result, verification });
   });
 
-  app.post('/api/analyse/batch', (req: Request, res: Response) => {
+  app.post('/api/verify', async (req: Request, res: Response) => {
+    const input = req.body?.input;
+    const liveDns = req.body?.liveDns !== false;
+    if (typeof input !== 'string') {
+      res.status(400).json({ error: 'Field "input" must be a string.' });
+      return;
+    }
+    if (input.length > 20000) {
+      res.status(413).json({ error: 'Input exceeds maximum length of 20,000 characters.' });
+      return;
+    }
+    const result = analyseInput(input);
+    const verification = await verifyEntitiesBeforeReport(result, { liveDns });
+    res.json({
+      inputType: result.inputType,
+      verdict: result.verdict,
+      riskScore: result.riskScore,
+      verification,
+    });
+  });
+
+  app.post('/api/analyse/batch', async (req: Request, res: Response) => {
     const inputs = req.body?.inputs;
     if (!Array.isArray(inputs)) {
       res.status(400).json({ error: 'Field "inputs" must be an array of strings.' });
@@ -162,12 +186,16 @@ async function createApp() {
       return;
     }
     const start = performance.now();
-    const results = inputs.map((item) => {
-      if (typeof item !== 'string') {
-        return { error: 'Item must be a string' };
-      }
-      return analyseInput(item.slice(0, 20000));
-    });
+    const results = await Promise.all(
+      inputs.map(async (item) => {
+        if (typeof item !== 'string') {
+          return { error: 'Item must be a string' };
+        }
+        const analysis = analyseInput(item.slice(0, 20000));
+        const verification = await verifyEntitiesBeforeReport(analysis, { liveDns: false });
+        return { ...analysis, verification };
+      })
+    );
     const durationMs = Number((performance.now() - start).toFixed(2));
     res.json({ count: results.length, durationMs, results });
   });

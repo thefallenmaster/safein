@@ -326,11 +326,14 @@ function extractUpiIds(text: string): string[] {
 
 /** Extract Indian mobile & helpline numbers */
 function extractPhones(text: string): string[] {
+  // Mask non-Indian international numbers (e.g. +62 81234567890, +65 91234567)
+  // so the 10-digit Indian mobile pattern does not slice a substring out of them.
+  const masked = text.replace(/\+(?!91(?:[\s-]?\d{10}\b|\b))\d{1,3}[\s-]?\d[\d\s-]{5,14}\d/g, (m) => ' '.repeat(m.length));
   const regex =
     /(?<!\d)(?:(?:\+91|91|0)[\s-]?)?([6-9]\d{4}[\s-]?\d{5}|1800[\s-]?\d{3,4}[\s-]?\d{3,4}|1860[\s-]?\d{3}[\s-]?\d{4}|1930|1909|1947|14448)(?!\d)/g;
   const found = new Set<string>();
   let match: RegExpExecArray | null;
-  while ((match = regex.exec(text)) !== null) {
+  while ((match = regex.exec(masked)) !== null) {
     const cleaned = match[0].trim();
     if (cleaned.replace(/\D/g, '').length >= 4) {
       found.add(cleaned);
@@ -672,14 +675,21 @@ function inspectUpi(upi: string, isStandalone: boolean): { entity: ExtractedUpiE
   }
 
   if (!isKnownHandle) {
-    riskNote = riskNote ?? 'Uncommon or unrecognized UPI provider handle';
+    const isSuspiciousFakeHandle = /(fake|scam|fraud|gov|rbi|npci|tax|police|cbi|kyc|claim|refund|prize)/i.test(handle);
+    riskNote =
+      riskNote ??
+      (isSuspiciousFakeHandle
+        ? `Suspicious / likely fake UPI provider handle (@${handle})`
+        : 'Uncommon or unrecognized UPI provider handle');
     signals.push({
       id: `upi-handle-${upi}`,
       category: 'upi_collect',
-      weight: 16,
+      weight: isSuspiciousFakeHandle ? 38 : 16,
       severity: 'amber',
-      label: `Unfamiliar UPI handle (@${handle})`,
-      explanation: 'Double-check the verified beneficiary name displayed in your UPI app before paying.',
+      label: isSuspiciousFakeHandle ? `Suspicious / fake UPI handle (@${handle})` : `Unfamiliar UPI handle (@${handle})`,
+      explanation: isSuspiciousFakeHandle
+        ? `The handle "@${handle}" is not a real NPCI/bank PSP handle and uses deceptive official-sounding or scam wording.`
+        : 'Double-check the verified beneficiary name displayed in your UPI app before paying.',
       matchedText: upi,
     });
   }
@@ -811,9 +821,10 @@ export function analyseInput(rawInput: string): AnalysisResult {
     }
   }
 
+  const isQrPaymentContext = /^UPI QR payment request detected\./i.test(input);
   const upiEntities: ExtractedUpiEntity[] = [];
   for (const upi of upiStrings) {
-    const inspection = inspectUpi(upi, inputType === 'upi');
+    const inspection = inspectUpi(upi, inputType === 'upi' || isQrPaymentContext);
     upiEntities.push(inspection.entity);
     for (const sig of inspection.signals) {
       signals.push(sig);
